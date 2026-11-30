@@ -27,7 +27,7 @@ Plan final: 5 hitos, 13 PBIs (PBI-09 a PBI-21) y 41 tareas (T-24 a T-64; T-57 de
 - **T-25:** el enlace de confirmación caduca a las 24 h (`tokenCaducado` en `logica.js`). Ver D-15 en [decisiones](decisiones.md#d-15-enlaces-de-confirmación-con-caducidad-y-reenvío).
 - **T-26:** aviso de enlace caducado y botón "Reenviar enlace de confirmación" (`POST /api/reenviar`). El botón también aparece si se intenta entrar con la cuenta pendiente.
 - **T-27:** sesiones en MongoDB con `connect-mongo`; sobreviven a un reinicio del servidor. Ver D-14 en [decisiones](decisiones.md#d-14-sesiones-en-mongodb-con-connect-mongo).
-- **Pruebas:** de 50 a 56, todas en verde. Fusionado con el [PR #13](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/13) el 2026-11-09 (unas 2 h reales frente a 6 estimadas).
+- **Pruebas:** de 50 a 56, todas en verde. Fusionado con el [PR #13](https://github.com/Samuuell18/forja/pull/13) el 2026-11-09 (unas 2 h reales frente a 6 estimadas).
 - **Aprendido:** con el almacén en MongoDB, `express-session` termina la respuesta solo cuando la sesión está guardada; las pruebas tienen que leer el cuerpo de la respuesta (como hace `rest.js`) antes de la siguiente petición.
 
 ### PBI-10 Modelo de datos fitness y aislamiento por usuario
@@ -37,7 +37,7 @@ Plan final: 5 hitos, 13 PBIs (PBI-09 a PBI-21) y 41 tareas (T-24 a T-64; T-57 de
 - **Pruebas:** de 56 a 65, todas en verde. `datos.test.js` usa su propia base (`fitness_hub_test_datos`) porque los ficheros de prueba se ejecutan en paralelo; `propiedad.test.js` no necesita base de datos.
 - **Pendiente para los PBIs siguientes:** las operaciones (crear, listar, borrar) y que cada ruta nueva pase por `comprobarAcceso`.
 
-Fusionado con el [PR #14](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/14) el 2026-11-15 (cerca de 1 h real frente a 5 estimadas). Con el PBI-10 se cierra el Hito 1.
+Fusionado con el [PR #14](https://github.com/Samuuell18/forja/pull/14) el 2026-11-15 (cerca de 1 h real frente a 5 estimadas). Con el PBI-10 se cierra el Hito 1.
 
 ## Hito 2: ejercicios y rutinas
 
@@ -49,7 +49,7 @@ Fusionado con el [PR #14](https://github.com/Samuuell18/proyecto-saas-usuarios/p
 - **Pruebas:** de 65 a 79, todas en verde. La pantalla se probó a mano a tamaño móvil contra una base de prueba; se corrigieron dos fallos de uso (búsqueda por texto exacto y formulario que tapaba el resultado).
 - **Fuera del PBI:** editar y borrar ejercicios propios; ejercicios de cardio (necesitan tiempo y distancia, no peso y repeticiones).
 
-Fusionado con el [PR #15](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/15) el 2026-11-16 (unos 45 min reales frente a 8 h estimadas).
+Fusionado con el [PR #15](https://github.com/Samuuell18/forja/pull/15) el 2026-11-16 (unos 45 min reales frente a 8 h estimadas).
 
 ### PBI-12 Rutinas
 
@@ -60,7 +60,7 @@ Fusionado con el [PR #15](https://github.com/Samuuell18/proyecto-saas-usuarios/p
 - **Pendiente:** cambiar el descanso durante el entreno (PBI-14). El índice antiguo `{dueno}` de `rutinas` lo borra el alumno a mano en Atlas.
 - Con el PBI-12 se cierra el Hito 2.
 
-Fusionado con el [PR #16](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/16) el 2026-11-16 (cerca de 1 h real frente a 10 estimadas).
+Fusionado con el [PR #16](https://github.com/Samuuell18/forja/pull/16) el 2026-11-16 (cerca de 1 h real frente a 10 estimadas).
 
 ## Hito 3: entrenar
 
@@ -75,7 +75,7 @@ Diseño propuesto por el agente y aprobado por el alumno antes de escribir códi
 - **Pruebas:** de 92 a 102, todas en verde. Pantalla probada a mano en tamaño móvil contra una base de prueba; se quitó un texto de ayuda en el campo de repeticiones que parecía un valor ya escrito.
 - **Fuera del PBI:** temporizador de descanso (PBI-14), libras (PBI-15), ver los entrenos terminados (PBI-16), proponer el último peso usado y reordenar ejercicios durante el entreno.
 
-Fusionado con el [PR #17](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/17) el 2026-11-16 (cerca de 1 h real frente a 14 estimadas).
+Fusionado con el [PR #17](https://github.com/Samuuell18/forja/pull/17) el 2026-11-16 (cerca de 1 h real frente a 14 estimadas).
 
 ### PBI-14 Temporizador de descanso
 
@@ -83,7 +83,7 @@ Diseño propuesto por el agente y aprobado por el alumno. Ver D-21 en [decisione
 
 - **T-40:** cuentas puras en `cliente/presentacion/temporizador.js` (sin DOM, probadas con `node:test`): se guarda la hora de fin y lo que queda es fin − ahora, así el tiempo es exacto aunque el navegador frene la página. Barra fija abajo de la pantalla del entreno con la cuenta atrás, −15/+15, 60/90/120 y "Saltar".
 - **T-41:** al marcar una serie como hecha se abre una ventana con el `descansoSeg` de esa serie (copiado de la rutina; 90 s en un entreno libre), ajustable ±15 s, que bloquea la pantalla hasta pulsar "Empezar descanso" o "Saltar" (a petición del alumno tras probarlo: al principio arrancaba solo). Al llegar a 0: tres pitidos (Web Audio, preparado durante el toque para que Safari lo deje sonar), vibración donde se puede y la barra en verde con "¡A por la siguiente serie!". La hora de fin se guarda en `localStorage`: al recargar, el descanso sigue.
-- **Pruebas:** de 102 a 105, todas en verde. Probado a mano en tamaño móvil; se corrigió que −15 con el tiempo ya a 0 repetía el aviso y que "Saltar" en la ventana no quitaba un descanso anterior. Fusionado con el [PR #18](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/18) el 2026-11-16 (cerca de 1 h real frente a 5 estimadas).
+- **Pruebas:** de 102 a 105, todas en verde. Probado a mano en tamaño móvil; se corrigió que −15 con el tiempo ya a 0 repetía el aviso y que "Saltar" en la ventana no quitaba un descanso anterior. Fusionado con el [PR #18](https://github.com/Samuuell18/forja/pull/18) el 2026-11-16 (cerca de 1 h real frente a 5 estimadas).
 - **Fuera del PBI:** avisos con la app cerrada o la pantalla bloqueada (notificaciones y app instalable en el iPhone; el alumno lo deja para más adelante) y guardar un descanso cambiado para las siguientes series.
 
 ### PBI-15 Unidades kg / lb
@@ -94,7 +94,7 @@ Diseño propuesto por el agente y aprobado por el alumno, que pidió llevar el s
 - **T-43:** el entreno sale de la lógica con `unidad` y cada serie con `peso` en esa unidad; al apuntar se manda `peso` y la lógica lo pasa a kg (el máximo sigue siendo 1000 kg, unas 2204 lb). `GET /api/yo` devuelve `unidadPeso` y `PUT /api/yo/unidad` la cambia (400 si no es kg ni lb). Página provisional [ajustes.html](../cliente/ajustes.html) con la sesión (email, rol, cerrar sesión) y el selector kg / lb, enlazada desde la barra del inicio. En la pantalla del entreno la columna y las etiquetas usan la unidad elegida.
 - **Pruebas:** de 105 a 109, todas en verde. Probado a mano: cambiar a lb, apuntar 142,5 lb y verlo como 64,64 kg al volver a kg; Ajustes en tamaño móvil.
 - **Fuera del PBI:** tema de color y una página de perfil completa (para la versión móvil), y elegir la unidad de cada ejercicio por separado.
-- Fusionado con el [PR #20](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/20) el 2026-11-16 (45 min reales frente a 5 h estimadas).
+- Fusionado con el [PR #20](https://github.com/Samuuell18/forja/pull/20) el 2026-11-16 (45 min reales frente a 5 h estimadas).
 
 ## Hito 4: progreso
 
@@ -106,7 +106,7 @@ Diseño propuesto por el agente y aprobado por el alumno. Ver D-24 en [decisione
 - **T-45:** pantalla [historial.html](../cliente/historial.html): una tarjeta por entreno que se despliega para ver las series por ejercicio (el detalle se pide al abrirla) y "Borrar entreno" con confirmación. Tarjeta "Historial" en el inicio. Al terminar un entreno se va a `historial.html?abierto=<id>` con ese entreno abierto.
 - **Pruebas:** de 109 a 113, todas en verde. Probado a mano: terminar un entreno y llegar a él en el historial, ver los pesos en lb, borrar, y tamaño móvil sin desbordes.
 - **Fuera del PBI:** editar entrenos terminados, paginar la lista y las métricas (volumen, récords; PBI-17).
-- Fusionado con el [PR #21](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/21) el 2026-11-16 (40 min reales frente a 6 h estimadas).
+- Fusionado con el [PR #21](https://github.com/Samuuell18/forja/pull/21) el 2026-11-16 (40 min reales frente a 6 h estimadas).
 
 ### PBI-17 Métricas de progreso
 
@@ -117,7 +117,7 @@ Diseño propuesto por el agente y aprobado por el alumno (gráficos SVG propios 
 - **T-48:** pantalla [progreso.html](../cliente/progreso.html): tres cifras (entrenos de la semana, de 8 semanas y volumen de la semana), barras de entrenos por semana, línea del peso máximo del ejercicio elegido (repeticiones si es de peso corporal) y lista de récords. Gráficos en `cliente/presentacion/graficos.js` (escalas puras probadas en `graficos.test.js`). Tarjeta "Progreso" activa en el inicio.
 - **Pruebas:** de 113 a 121, todas en verde. Probado a mano en escritorio y tamaño móvil.
 - **Fuera del PBI:** 1RM estimado, filtros por fecha o grupo muscular y que el eje del peso no empiece en 0.
-- Fusionado con el [PR #22](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/22) el 2026-11-16 (50 min reales frente a 11 h estimadas).
+- Fusionado con el [PR #22](https://github.com/Samuuell18/forja/pull/22) el 2026-11-16 (50 min reales frente a 11 h estimadas).
 
 ## Hito 5: móvil y cierre
 
@@ -130,7 +130,7 @@ Replanteado con el alumno: la app se usará sobre todo en el móvil y debe tener
 - **T-54:** PWA: manifest, service worker (red primero, sin guardar la API), etiquetas de iOS en las 9 páginas e "Instalar la app" en Perfil (botón en Android, pasos en iPhone). Ver D-28.
 - **Pruebas:** de 121 a 124, todas en verde. Probado a mano en tamaño móvil y escritorio. Falta probar la instalación en un iPhone y en un Android reales tras desplegar (el service worker exige HTTPS).
 - **Fuera del PBI:** tema oscuro, inicio como resumen y modo sin conexión.
-- Fusionado con el [PR #23](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/23) el 2026-11-16 (1 h real frente a 10 h estimadas). Después, con el [PR #24](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/24), la app pasa a llamarse **Forja** (nombre elegido por el alumno).
+- Fusionado con el [PR #23](https://github.com/Samuuell18/forja/pull/23) el 2026-11-16 (1 h real frente a 10 h estimadas). Después, con el [PR #24](https://github.com/Samuuell18/forja/pull/24), la app pasa a llamarse **Forja** (nombre elegido por el alumno).
 
 ### PBI-20 Notificaciones push
 
@@ -141,7 +141,7 @@ Nuevo en el replanteamiento del Hito 5: el temporizador no puede avisar con el m
 - **T-57:** descartada por el alumno.
 - **Pruebas:** de 124 a 134, todas en verde, sin enviar avisos reales (en los tests las claves VAPID están vacías). Probado en el navegador que el entreno programa y cancela el aviso. Falta probar el aviso real en el iPhone tras desplegar.
 - **Fuera del PBI:** recordatorios, avisos que sobrevivan a un reinicio del servidor.
-- Fusionado con el [PR #25](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/25) el 2026-11-17 (0,5 h reales frente a 7 h estimadas).
+- Fusionado con el [PR #25](https://github.com/Samuuell18/forja/pull/25) el 2026-11-17 (0,5 h reales frente a 7 h estimadas).
 
 ### PBI-21 Pulido tras la prueba real
 
@@ -156,7 +156,7 @@ Nuevo (17-nov): el alumno entrenó con la app de verdad y apuntó lo que fallaba
 - **T-64:** un nombre de ejercicio largo en el desplegable de Progreso ensanchaba toda la página en el móvil; los desplegables ya no pasan del ancho de su panel.
 - **Pruebas:** de 134 a 147, todas en verde. Probado a mano en tamaño móvil, en claro y en oscuro. Falta probar en el iPhone tras desplegar (la copia primero solo se nota en Render).
 - **Fuera del PBI:** dominio propio (aconsejado para el correo y Google, después del sprint), plan de pago de Render para que no se duerma y reducir los viajes a Atlas por petición.
-- Fusionado con el [PR #26](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/26) el 2026-11-17 (1,5 h reales frente a 18 h estimadas).
+- Fusionado con el [PR #26](https://github.com/Samuuell18/forja/pull/26) el 2026-11-17 (1,5 h reales frente a 18 h estimadas).
 
 ### PBI-19 Cierre del sprint
 

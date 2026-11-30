@@ -181,7 +181,7 @@ plataforma; en local van en tu `.env`.
 
 ## Despliegue y entrega
 
-- Repositorio: `https://github.com/Samuuell18/proyecto-saas-usuarios`
+- Repositorio: `https://github.com/Samuuell18/forja`
 - Prototipo desplegado: `https://forja-ykwq.onrender.com` (Render, región Frankfurt, junto a MongoDB Atlas en París;
   ver [D-41](decisiones.md#d-41-servidor-en-frankfurt-y-la-url-antigua-redirige)). La URL del Sprint 1,
   `https://proyecto-saas-usuarios.onrender.com`, sigue funcionando: redirige a la nueva

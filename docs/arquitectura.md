@@ -76,7 +76,7 @@ Observaciones (no son errores del Sprint 1, pero conviene saberlas):
 - La regla "un usuario normal solo elimina su propia cuenta" está en `api.js` (ruta `DELETE /api/usuarios/:email`), no en `logica.js`.
 - El flujo OAuth (llamadas a Google; GitHub se quitó el 18-nov, D-42) vive en `api.js`, en la tabla `PROVEEDORES`.
 - `logica.js` importa `correo.js` directamente; el servicio externo no se inyecta.
-- Al pasar de memoria a Atlas ([PR #5](https://github.com/Samuuell18/proyecto-saas-usuarios/pull/5)), `logica.js` también cambió: sus funciones pasaron a `async` y `activar` pasó a persistir con `datos.actualizarEstado`.
+- Al pasar de memoria a Atlas ([PR #5](https://github.com/Samuuell18/forja/pull/5)), `logica.js` también cambió: sus funciones pasaron a `async` y `activar` pasó a persistir con `datos.actualizarEstado`.
 
 ## Endpoints
 

@@ -1,6 +1,6 @@
 # Forja · app de entrenamiento
 
-[![CI](https://github.com/Samuuell18/proyecto-saas-usuarios/actions/workflows/ci.yml/badge.svg)](https://github.com/Samuuell18/proyecto-saas-usuarios/actions/workflows/ci.yml)
+[![CI](https://github.com/Samuuell18/forja/actions/workflows/ci.yml/badge.svg)](https://github.com/Samuuell18/forja/actions/workflows/ci.yml)
 ![Node 22](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
 ![MongoDB Atlas](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
 [![Demo](https://img.shields.io/badge/demo-en%20producción-1F3A5F)](https://forja-ykwq.onrender.com)
