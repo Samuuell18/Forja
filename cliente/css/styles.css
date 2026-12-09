@@ -1178,7 +1178,7 @@ select:focus {
 
 .campos-linea {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
@@ -1311,6 +1311,27 @@ select:focus {
 }
 
 .btn-quitar-serie[hidden] {
+  display: none;
+}
+
+/* T-94: consejo de peso bajo la serie hecha: verde para subir, naranja para bajar. */
+.consejo-peso {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 0.25rem 0.15rem 2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.consejo-peso.subir {
+  color: var(--exito-oscuro);
+}
+
+.consejo-peso.bajar {
+  color: var(--primario-oscuro);
+}
+
+.consejo-peso[hidden] {
   display: none;
 }
 

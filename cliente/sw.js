@@ -49,6 +49,7 @@ const CARCASA = [
   "/presentacion/historial.js",
   "/presentacion/inicio.js",
   "/presentacion/navegacion.js",
+  "/presentacion/progresion.js",
   "/presentacion/progreso.js",
   "/presentacion/recuperar.js",
   "/presentacion/pwa.js",

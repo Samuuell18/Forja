@@ -19,6 +19,7 @@ import {
 } from "../comunicacion/rest.js";
 import { palabrasDe, coincide } from "./busqueda.js";
 import { crearDescanso, segundosRestantes, sumarSegundos, formatearTiempo } from "./temporizador.js";
+import { consejoPeso } from "./progresion.js";
 import { pintarMenu } from "./navegacion.js";
 
 const $ = (id) => document.getElementById(id);
@@ -193,6 +194,16 @@ function pintarMarca(fila, boton, serie, numero, animar) {
   const reps = fila.querySelector("[data-campo=repeticiones]");
   const hayReps = (reps && reps.value.trim() !== "") || (serie.anterior?.repeticiones ?? null) !== null;
   boton.classList.toggle("lista", !serie.hecha && hayReps);
+  // T-94: con la serie hecha, consejo de peso según el rango de la rutina (▲ subir / ▼ bajar).
+  // Se lee el campo (no `serie`) para que cambie al momento si se corrigen las repeticiones.
+  const aviso = fila.querySelector(".consejo-peso");
+  const consejo = serie.hecha ? consejoPeso(reps?.value, serie.objetivo) : null;
+  aviso.hidden = consejo === null;
+  aviso.className = `consejo-peso ${consejo ?? ""}`;
+  aviso.textContent =
+    consejo === "subir" ? `▲ UP · Sube peso (llegaste a ${serie.objetivo.max})`
+    : consejo === "bajar" ? `▼ Baja peso (no llegaste a ${serie.objetivo.min})`
+    : "";
   boton.setAttribute("aria-label", serie.hecha ? `Desmarcar serie ${numero}` : `Marcar serie ${numero} como hecha`);
   boton.setAttribute("aria-pressed", String(serie.hecha));
   if (animar && serie.hecha) {
@@ -283,6 +294,12 @@ function filaSerie(serie, numero) {
   }, `Más opciones de la serie ${numero}`);
   menu.setAttribute("aria-expanded", "false");
 
+  // T-94: debajo de la fila, a todo lo ancho (como "Quitar serie"); lo rellena pintarMarca.
+  const aviso = document.createElement("p");
+  aviso.className = "consejo-peso";
+  aviso.setAttribute("role", "status");
+  aviso.hidden = true;
+
   fila.append(
     num,
     objetivo,
@@ -290,6 +307,7 @@ function filaSerie(serie, numero) {
     campo(serie, "repeticiones", `Repeticiones de la serie ${numero}`, { decimal: false }),
     marcar,
     menu,
+    aviso,
     quitar
   );
   // Se pinta después de añadir los campos: pintarMarca mira si hay repeticiones escritas.
