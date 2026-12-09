@@ -258,3 +258,8 @@ Los motivos citados salen del [README](../README.md#tecnologías-por-qué-cada-u
 - **Qué se decidió:** propuesta de 777alvertooo (#39): asignar rutinas a días de la semana. Se acepta la idea, pero no se hace en este sprint.
 - **Por qué:** encaja con el objetivo semanal del Perfil (D-43), pero es un cambio grande: guardar el plan de cada usuario, una pantalla nueva y que "Hoy" proponga la rutina del día. Este sprint se dedica a arreglos pequeños y bien probados.
 - **Estado:** pospuesta. La #39 sigue abierta por si alguien quiere implementarla.
+
+## D-51 La contraseña tiene un máximo de 72 bytes
+- **Qué se decidió:** propuesta de anitathecheetah (#40). Registrarse, cambiar la contraseña y recuperarla rechazan una contraseña de más de 72 bytes con el error `PASSWORD_LARGA` (400 con mensaje claro). Se mide con `Buffer.byteLength(..., "utf8")`, no con `.length`. Los tres formularios llevan `maxlength="72"` para avisar antes, pero la comprobación que cuenta es la del servidor (Sprint 3).
+- **Por qué:** bcrypt solo usa los 72 primeros bytes y descarta el resto sin avisar: con una contraseña de 80 caracteres bastaba con saber los 72 primeros para entrar. Se cuenta en bytes porque una "ñ" o una vocal con tilde ocupan 2: 37 "ñ" son 37 caracteres pero 74 bytes. El login no se toca, así que las cuentas que ya existen siguen entrando igual.
+- **Estado:** vigente. Prueba en `logica.test.js` (73 bytes y 37 "ñ" se rechazan en los tres sitios; 72 se aceptan).
