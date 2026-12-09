@@ -29,6 +29,8 @@ async function pedir(url, opciones) {
   }
   if (!res.ok) return { ok: false, status: res.status, error: datos?.error ?? "Petición no válida." };
   // Un 200 sin cuerpo legible: la respuesta se cortó por el camino, no se sabe qué ha guardado.
+  // Ojo: hoy todas las rutas responden con JSON. Si se añade una que responda 204 (sin cuerpo),
+  // caería aquí como fallo de conexión: habría que tratarla aparte (review del PR #34).
   if (datos === undefined) return sinConexion();
   return { ok: true, datos };
 }
