@@ -33,16 +33,12 @@ function capitalizar(texto) {
   return texto.charAt(0).toLocaleUpperCase("es") + texto.slice(1);
 }
 
-// "10" -> 10 · "8-12" -> { min: 8, max: 12 } · otra cosa -> null (el servidor dará el error).
-function leerRepeticiones(texto) {
-  const t = String(texto).trim();
-  const rango = t.match(/^(\d+)\s*[-–]\s*(\d+)$/);
-  if (rango) return { min: Number(rango[1]), max: Number(rango[2]) };
-  return /^\d+$/.test(t) ? Number(t) : null;
-}
-
-function textoRepeticiones({ min, max }) {
-  return min === max ? String(min) : `${min}-${max}`;
+// T-93: las repeticiones van en dos campos de números (mín y máx), así el móvil abre el teclado
+// numérico (con "8-12" en un solo campo hacía falta el guion y salía el teclado entero).
+// Máx vacío = repeticiones fijas (10 -> { min: 10, max: 10 }). Si algo no vale, el servidor da el error.
+function leerRepeticiones(min, max) {
+  const minimo = Number(min);
+  return { min: minimo, max: max === "" ? minimo : Number(max) };
 }
 
 function boton(texto, clase, alPulsar, etiqueta = texto) {
@@ -143,7 +139,8 @@ async function abrirEditor(id = null) {
       ejercicioId: l.ejercicioId,
       nombre: l.nombre,
       series: l.series,
-      repeticiones: textoRepeticiones(l.repeticiones),
+      repsMin: l.repeticiones.min,
+      repsMax: l.repeticiones.max,
       descansoSeg: l.descansoSeg,
     }));
   }
@@ -151,14 +148,14 @@ async function abrirEditor(id = null) {
   mostrarVista(true);
 }
 
-function campoNumero(etiqueta, valor, alCambiar, { tipo = "number", ancho = "" } = {}) {
+function campoNumero(etiqueta, valor, alCambiar) {
   const caja = document.createElement("label");
-  caja.className = `campo-linea ${ancho}`;
+  caja.className = "campo-linea";
   caja.textContent = etiqueta;
   const input = document.createElement("input");
-  input.type = tipo;
+  input.type = "number";
+  input.inputMode = "numeric"; // teclado de solo números en el móvil
   input.value = valor;
-  if (tipo === "number") input.inputMode = "numeric";
   input.addEventListener("input", () => alCambiar(input.value));
   caja.append(input);
   return caja;
@@ -195,8 +192,9 @@ function pintarLineas() {
     campos.className = "campos-linea";
     campos.append(
       campoNumero("Series", linea.series, (v) => (linea.series = v)),
-      campoNumero("Repeticiones", linea.repeticiones, (v) => (linea.repeticiones = v), { tipo: "text" }),
-      campoNumero("Descanso (s)", linea.descansoSeg, (v) => (linea.descansoSeg = v))
+      campoNumero("Reps mín", linea.repsMin, (v) => (linea.repsMin = v)),
+      campoNumero("Reps máx", linea.repsMax, (v) => (linea.repsMax = v)),
+      campoNumero("Desc. (s)", linea.descansoSeg, (v) => (linea.descansoSeg = v))
     );
     li.append(cabecera, campos);
     ol.append(li);
@@ -223,7 +221,7 @@ $("btn-anadir").addEventListener("click", () => {
   }
   const ej = ejerciciosPorId.get(id);
   // Valores de partida habituales; se cambian en la propia línea.
-  lineas.push({ ejercicioId: id, nombre: ej.nombre, series: 3, repeticiones: "8-12", descansoSeg: 90 });
+  lineas.push({ ejercicioId: id, nombre: ej.nombre, series: 3, repsMin: 8, repsMax: 12, descansoSeg: 90 });
   $("ej-buscar").value = "";
   pintarSelector();
   pintarLineas();
@@ -281,7 +279,7 @@ $("form-rutina").addEventListener("submit", async (e) => {
     ejercicios: lineas.map((l) => ({
       ejercicioId: l.ejercicioId,
       series: Number(l.series),
-      repeticiones: leerRepeticiones(l.repeticiones),
+      repeticiones: leerRepeticiones(l.repsMin, l.repsMax),
       descansoSeg: l.descansoSeg === "" ? undefined : Number(l.descansoSeg),
     })),
   };
