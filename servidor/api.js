@@ -138,6 +138,8 @@ function codigoError(err) {
       return { status: 400, mensaje: "Email no válido." };
     case "PASSWORD_CORTA":
       return { status: 400, mensaje: `La contraseña debe tener al menos ${logica.PASSWORD_MIN} caracteres.` };
+    case "PASSWORD_LARGA":
+      return { status: 400, mensaje: "La contraseña es demasiado larga: como máximo 72 caracteres (algunos, como la ñ o los acentos, cuentan doble)." };
     // T-60: nombre obligatorio.
     case "NOMBRE_USUARIO_INVALIDO":
       return { status: 400, mensaje: "Escribe tu nombre (de 2 a 40 caracteres)." };
