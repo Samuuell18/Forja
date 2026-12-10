@@ -245,6 +245,19 @@ test("registro exige una contraseña de al menos 8 caracteres", async () => {
   assert.equal((await logica.registrar("ana@demo.com", "larga123", "Ana")).estado, "pendiente");
 });
 
+// Issue #40: bcrypt solo usa 72 bytes, así que más largo se rechaza (contando bytes, no caracteres).
+test("registro, cambio y recuperación rechazan contraseñas de más de 72 bytes", async () => {
+  const ñLarga = "ñ".repeat(37); // 37 caracteres, pero 74 bytes
+  await assert.rejects(() => logica.registrar("ana@demo.com", ñLarga, "Ana"), /PASSWORD_LARGA/);
+  await assert.rejects(() => logica.registrar("ana@demo.com", "a".repeat(73), "Ana"), /PASSWORD_LARGA/);
+  assert.equal((await logica.registrar("ana@demo.com", "a".repeat(72), "Ana")).estado, "pendiente");
+  await logica.activar("ana@demo.com");
+  await assert.rejects(() => logica.cambiarPassword("ana@demo.com", "a".repeat(72), ñLarga), /PASSWORD_LARGA/);
+  await logica.pedirRecuperacion("ana@demo.com");
+  const { token } = recuperaciones.filter((r) => r.email === "ana@demo.com").at(-1);
+  await assert.rejects(() => logica.restablecerPassword(token, ñLarga), /PASSWORD_LARGA/);
+});
+
 test("reenviar no hace nada si la cuenta no existe, ya está activa o eliminada", async () => {
   assert.equal(await logica.reenviarConfirmacion("nadie@demo.com"), false);
   await logica.registrar("ana@demo.com", "secreta1", "Ana");

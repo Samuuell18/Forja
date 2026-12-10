@@ -36,6 +36,15 @@ export function nombreDeProveedor(nombre) {
 }
 
 export const PASSWORD_MIN = 8;
+// Issue #40: bcrypt solo usa los 72 primeros bytes y descarta el resto sin avisar. Se mide en bytes
+// (UTF-8), no en caracteres: una "ñ" ocupa 2 bytes.
+export const PASSWORD_MAX_BYTES = 72;
+
+function validarPassword(password) {
+  const texto = String(password ?? "");
+  if (texto.length < PASSWORD_MIN) throw new Error("PASSWORD_CORTA");
+  if (Buffer.byteLength(texto, "utf8") > PASSWORD_MAX_BYTES) throw new Error("PASSWORD_LARGA");
+}
 
 // T-82 (A09-001): un email "de verdad": algo@algo.dominio, sin espacios ni saltos de línea y como
 // mucho 254 caracteres. Antes bastaba con que tuviera una "@", y un email con saltos de línea podía
@@ -50,9 +59,7 @@ export async function registrar(email, password, nombre) {
     throw new Error("EMAIL_INVALIDO");
   }
   // T-77 (A07-002): mínimo 8 (antes 6). Las cuentas que ya existen siguen entrando con la suya.
-  if (String(password ?? "").length < PASSWORD_MIN) {
-    throw new Error("PASSWORD_CORTA");
-  }
+  validarPassword(password);
   const nombreLimpio = normalizarNombre(nombre);
   if (await datos.buscarPorEmail(emailLimpio)) {
     throw new Error("EMAIL_YA_EXISTE");
@@ -494,7 +501,7 @@ export async function cambiarPassword(email, actual, nueva) {
   const usuario = await datos.buscarPorEmail(email);
   if (!usuario || usuario.estado !== "activo") throw new Error("USUARIO_NO_EXISTE");
   if (!(await bcrypt.compare(String(actual ?? ""), usuario.hash))) throw new Error("PASSWORD_ACTUAL_INCORRECTA");
-  if (String(nueva ?? "").length < PASSWORD_MIN) throw new Error("PASSWORD_CORTA");
+  validarPassword(nueva);
   await datos.actualizarHash(email, await bcrypt.hash(String(nueva), 10));
 }
 
@@ -527,7 +534,7 @@ export async function restablecerPassword(token, nueva, ahora = new Date()) {
   if (new Date(ahora).getTime() - new Date(registro.creado).getTime() > CADUCIDAD_RECUPERACION_MS) {
     throw new Error("ENLACE_CADUCADO");
   }
-  if (String(nueva ?? "").length < PASSWORD_MIN) throw new Error("PASSWORD_CORTA");
+  validarPassword(nueva);
   const usuario = await datos.buscarPorEmail(registro.email);
   if (usuario?.estado !== "activo") throw new Error("TOKEN_INVALIDO");
   await datos.actualizarHash(registro.email, await bcrypt.hash(String(nueva), 10));
