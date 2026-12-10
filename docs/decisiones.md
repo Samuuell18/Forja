@@ -1,7 +1,7 @@
 ---
 type: Decisiones
 title: Decisiones de diseño
-description: Decisiones técnicas de los Sprints 1 y 2 con su motivo y su estado.
+description: Decisiones técnicas de los Sprints 1, 2 y 3 con su motivo y su estado.
 timestamp: 2026-11-17
 ---
 
@@ -234,3 +234,27 @@ Los motivos citados salen del [README](../README.md#tecnologías-por-qué-cada-u
 - **Por qué:** sin esto, quien olvidaba la contraseña no podía volver a entrar. Una hora es lo habitual para estos enlaces (más corto que la confirmación de 24 h, porque da acceso a una cuenta que ya existe). La misma respuesta y los límites evitan saber qué emails tienen cuenta y gastar el cupo de Brevo.
 - **Estado:** vigente. Falta probar el correo real (el 18-nov Brevo había agotado el cupo diario, ver la trampa anotada en la memoria del proyecto).
 
+## D-46 Sin red, `rest.js` devuelve el error en vez de lanzarlo
+- **Qué se decidió:** se integra el PR #34 de JoseJavierML, que arregla su bug #33. Todas las funciones de `cliente/comunicacion/rest.js` pasan por una única función `pedir()` que nunca lanza: sin conexión devuelve `{ ok: false, status: 0, error }` y la pantalla deshace el cambio (Sprint 3).
+- **Por qué:** sin cobertura, `fetch` no devuelve un 4xx/5xx sino que lanza una excepción, y nadie la recogía: en el entreno en vivo la serie se veía hecha pero no se guardaba. Un solo sitio que llama a `fetch` arregla todas las llamadas sin tocar ninguna página, así que respeta las capas.
+- **Estado:** vigente. 7 pruebas sin base de datos en `test/rest.test.js`. Efecto que queda por arreglar: sin red, las páginas que comprueban la sesión mandan a la pantalla de entrar (issue #37).
+
+## D-47 Los PRs desde forks se integran con la excepción del administrador
+- **Qué se decidió:** se añade "Repository admin" a las excepciones de la regla `proteger-main`, para poder integrar un PR de un fork aunque su CI falle (Sprint 3).
+- **Por qué:** GitHub no pasa los secretos del repositorio a los workflows que lanza un fork, para que un PR no pueda leerlos. Sin `MONGODB_URI`, los tests que usan la base de datos fallan aunque el cambio esté bien. Se vio con el PR #34.
+- **Estado:** vigente. La excepción solo se usa después de revisar el código del PR.
+
+## D-48 Vídeos de ejercicios en dos pasos
+- **Qué se decidió:** propuesta de VelaElDios (#32). Paso 1: un botón "Ver técnica en YouTube" en la ficha de cada ejercicio que abre la búsqueda con su nombre. Paso 2: imágenes de wger para los ejercicios más comunes, con un servicio en `servidor/servicios/` y caché. Se descartan MuscleWiki (pide clave) y ExerciseDB (sus GIFs no dejan clara la licencia).
+- **Por qué:** el paso 1 es un enlace normal: no necesita clave, no choca con la CSP (la CSP limita lo que carga nuestra página, no adónde navega el usuario) y sirve para los 179 ejercicios desde el primer día. El paso 2 obliga a tocar `img-src`, citar la licencia CC-BY-SA y relacionar cada ejercicio con su id en wger, así que se deja para más adelante.
+- **Estado:** aceptada, pendiente de implementar. La #32 sigue abierta.
+
+## D-49 Aviso al salir de una rutina con cambios sin guardar
+- **Qué se decidió:** propuesta de Miguel-Requena (#38). Cuando hay cambios sin guardar, se interceptan los clics del menú inferior y se muestra un diálogo propio con "Seguir editando" y "Salir sin guardar"; `beforeunload` solo para recargar o cerrar la pestaña.
+- **Por qué:** con solo `beforeunload` el navegador enseña su aviso genérico y no deja poner esos botones. El menú inferior (`navegacion.js`) son enlaces normales, así que se pueden interceptar.
+- **Estado:** aceptada, pendiente de implementar (abierta a un PR de quien la propuso).
+
+## D-50 El plan semanal de rutinas se deja para después
+- **Qué se decidió:** propuesta de 777alvertooo (#39): asignar rutinas a días de la semana. Se acepta la idea, pero no se hace en este sprint.
+- **Por qué:** encaja con el objetivo semanal del Perfil (D-43), pero es un cambio grande: guardar el plan de cada usuario, una pantalla nueva y que "Hoy" proponga la rutina del día. Este sprint se dedica a arreglos pequeños y bien probados.
+- **Estado:** pospuesta. La #39 sigue abierta por si alguien quiere implementarla.
