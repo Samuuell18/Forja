@@ -263,3 +263,18 @@ Los motivos citados salen del [README](../README.md#tecnologías-por-qué-cada-u
 - **Qué se decidió:** propuesta de anitathecheetah (#40). Registrarse, cambiar la contraseña y recuperarla rechazan una contraseña de más de 72 bytes con el error `PASSWORD_LARGA` (400 con mensaje claro). Se mide con `Buffer.byteLength(..., "utf8")`, no con `.length`. Los tres formularios llevan `maxlength="72"` para avisar antes, pero la comprobación que cuenta es la del servidor (Sprint 3).
 - **Por qué:** bcrypt solo usa los 72 primeros bytes y descarta el resto sin avisar: con una contraseña de 80 caracteres bastaba con saber los 72 primeros para entrar. Se cuenta en bytes porque una "ñ" o una vocal con tilde ocupan 2: 37 "ñ" son 37 caracteres pero 74 bytes. El login no se toca, así que las cuentas que ya existen siguen entrando igual.
 - **Estado:** vigente. Prueba en `logica.test.js` (73 bytes y 37 "ñ" se rechazan en los tres sitios; 72 se aceptan).
+
+## D-52 Cambiar la contraseña cierra las demás sesiones
+- **Qué se decidió:** propuesta de jesussotos ([#43](https://github.com/Samuuell18/Forja/issues/43)). Al cambiar o restablecer la contraseña se guarda en el usuario la fecha del cambio, y en la sesión, cuándo empezó. `sesionValida` cierra las sesiones anteriores al cambio y mantiene la de quien la ha cambiado (Sprint 3).
+- **Por qué:** las sesiones duran 30 días y se renuevan con cada uso, así que quien tuviera la cuenta abierta en otro dispositivo seguía dentro aunque el dueño cambiase la contraseña precisamente para echarle. Comparar fechas evita tener que buscar las sesiones en el almacén de connect-mongo.
+- **Estado:** aceptada, pendiente de implementar (prioridad alta).
+
+## D-53 La cuenta se confirma con un botón, no al abrir el enlace
+- **Qué se decidió:** propuesta de Fernan196 ([#44](https://github.com/Samuuell18/Forja/issues/44)). El correo de confirmación lleva a una página con el botón «Confirmar mi cuenta», que hace `POST /api/confirmar`. El enlace ya no activa la cuenta por sí solo (Sprint 3).
+- **Por qué:** el correo de la universidad (Microsoft 365) abre los enlaces para analizarlos antes de entregar el mensaje. Ese `GET` automático activaba la cuenta y gastaba el token, y cuando el usuario pulsaba el enlace le salía un error. Es el mismo esquema que ya usa la recuperación de contraseña (D-45).
+- **Estado:** aceptada, pendiente de implementar (prioridad alta).
+
+## D-54 Cambiar la contraseña invalida los enlaces de recuperación pendientes
+- **Qué se decidió:** propuesta de AdrianMompo ([#45](https://github.com/Samuuell18/Forja/issues/45)). Después de cambiar la contraseña desde Perfil se borran los enlaces de recuperación pendientes de esa cuenta, con `datos.eliminarRecuperacionesDe()`, como ya hace `restablecerPassword` (Sprint 3).
+- **Por qué:** un enlace pedido antes del cambio seguía valiendo hasta una hora, y quien lo tuviera podía sustituir la contraseña que el usuario acababa de poner.
+- **Estado:** aceptada, pendiente de implementar (prioridad alta).
